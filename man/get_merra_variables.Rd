@@ -36,7 +36,7 @@ and columns \code{year}, \code{family}, \code{basename}, \code{in_file},
 skipping, or empty string on success).
 }
 \description{
-For each 5-year bin from 1980 to 2020, locates MERRA-2 raster files from
+For each 5-year bin in the project's periods (rENM.core::rENM_periods()), locates MERRA-2 raster files from
 the \code{m2} and \code{mc} source directories, crops them to the species'
 spatial extent, and writes the results to the run's \code{_vars/} directory.
 }

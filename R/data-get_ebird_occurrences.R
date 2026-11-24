@@ -21,9 +21,10 @@
 #'
 #' \strong{Temporal binning}
 #'
-#' Observation dates are parsed to years and assigned to 5-year bins spanning
-#' 1980 to 2024 (1980, 1985, ..., 2020). Records outside this range are
-#' dropped. One CSV file per bin is written to \code{_occs/tmp/} with the
+#' Observation dates are parsed to years and assigned to 5-year bins for the
+#' project's periods (\code{rENM.core::rENM_periods()}; v0.3.0 default 2000,
+#' 2005, ..., 2020, the last covering 2020-2024; v0.2.0 used 1980-2020).
+#' Records outside the periods are dropped. One CSV file per bin is written to \code{_occs/tmp/} with the
 #' naming pattern \code{of-YEAR.csv}, containing \code{species},
 #' \code{longitude}, and \code{latitude} columns.
 #'
@@ -168,9 +169,11 @@ get_ebird_occurrences <- function(alpha_code, project_dir = NULL) {
     y
   }
 
+  periods <- rENM.core::rENM_periods(project_dir)
+  y_first <- min(periods); y_last <- max(periods) + 4L
   .bin5 <- function(y) {
     y   <- as.integer(y)
-    ok  <- !is.na(y) & y >= 1980L & y <= 2024L
+    ok  <- !is.na(y) & y >= y_first & y <= y_last
     out <- rep(NA_integer_, length(y))
     out[ok] <- 1980L + 5L * floor((y[ok] - 1980L) / 5L)
     out
@@ -224,7 +227,7 @@ get_ebird_occurrences <- function(alpha_code, project_dir = NULL) {
     sprintf("Output tmp dir:      %s", tmp_dir),
     sprintf("Rows read (TXT):     %d", nrow(ebd)),
     sprintf("Rows valid coords:   %d", nrow(dat)),
-    "Binning range:       1980-2024 (5-year spans)",
+    sprintf("Binning range:       %d-%d (5-year spans)", y_first, y_last),
     sprintf("Bins written (N):    %d", length(written_files)),
     sprintf("Rows written (sum):  %d", total_written),
     bins_block

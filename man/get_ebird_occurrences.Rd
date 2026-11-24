@@ -44,9 +44,10 @@ and not exactly (0, 0). Duplicate records are retained at this stage.
 
 \strong{Temporal binning}
 
-Observation dates are parsed to years and assigned to 5-year bins spanning
-1980 to 2024 (1980, 1985, ..., 2020). Records outside this range are
-dropped. One CSV file per bin is written to \code{_occs/tmp/} with the
+Observation dates are parsed to years and assigned to 5-year bins for the
+project's periods (\code{rENM.core::rENM_periods()}; v0.3.0 default 2000,
+2005, ..., 2020, the last covering 2020-2024; v0.2.0 used 1980-2020).
+Records outside the periods are dropped. One CSV file per bin is written to \code{_occs/tmp/} with the
 naming pattern \code{of-YEAR.csv}, containing \code{species},
 \code{longitude}, and \code{latitude} columns.
 

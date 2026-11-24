@@ -46,7 +46,7 @@ runs/<alpha_code>/
       vars/                   environmental predictors
 }
 
-Time series directories are created for 5-year bins spanning 1980 to 2020.
+Time series directories are created for the project's 5-year periods (rENM.core::rENM_periods()).
 A run log is created or appended at \code{RUN_DIR/_log.txt}.
 }
 \examples{

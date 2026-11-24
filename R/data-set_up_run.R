@@ -24,7 +24,7 @@
 #'       vars/                   environmental predictors
 #' }
 #'
-#' Time series directories are created for 5-year bins spanning 1980 to 2020.
+#' Time series directories are created for the project's 5-year periods (rENM.core::rENM_periods()).
 #' A run log is created or appended at \code{RUN_DIR/_log.txt}.
 #'
 #' @param alpha_code Character scalar. Four-letter species alpha code
@@ -69,7 +69,7 @@ set_up_run <- function(alpha_code, project_dir = NULL) {
   trends    <- file.path(run_dir, "Trends")
   summaries <- file.path(run_dir, "Summaries")
   ts_root   <- file.path(run_dir, "TimeSeries")
-  years     <- seq(1980L, 2020L, by = 5L)
+  years     <- rENM.core::rENM_periods(project_dir)
   log_fp    <- file.path(run_dir, "_log.txt")
 
   ## ---- banner ---------------------------------------------------------------

@@ -1,6 +1,6 @@
 #' Crop and export MERRA-2 predictor rasters for a species run
 #'
-#' For each 5-year bin from 1980 to 2020, locates MERRA-2 raster files from
+#' For each 5-year bin in the project's periods (rENM.core::rENM_periods()), locates MERRA-2 raster files from
 #' the \code{m2} and \code{mc} source directories, crops them to the species'
 #' spatial extent, and writes the results to the run's \code{_vars/} directory.
 #'
@@ -93,7 +93,7 @@ get_merra_variables <- function(alpha_code,
   log_fp       <- file.path(run_dir, "_log.txt")
   .mkdir(vars_dir)
 
-  bins <- seq(1980L, 2020L, by = 5L)
+  bins <- rENM.core::rENM_periods(project_dir)
 
   ## ---- parse extent.txt -----------------------------------------------------
   extent_fp <- file.path(run_dir, "_occs", "extent.txt")
