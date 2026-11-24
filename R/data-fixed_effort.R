@@ -26,7 +26,9 @@
 # else its own sampling event identifier.
 #' @noRd
 .fe_key <- function(sampling, group) {
-  group[is.na(group)] <- ""
+  # A blank group identifier can arrive as NA or, from a CSV written by
+  # utils::write.csv(), as the text "NA". Both mean "not shared".
+  group[is.na(group) | group == "NA"] <- ""
   ifelse(nzchar(group), group, sampling)
 }
 

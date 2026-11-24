@@ -82,6 +82,22 @@ test_that("a record counts only if its own checklist was drawn; one presence per
   expect_error(select_fixed_effort_occurrences("TEST", project_dir = d), "No presences")
 })
 
+test_that("a blank group identifier written by write.csv as NA still keys on the checklist's own ID", {
+  # get_ebird_occurrences() writes the full copy with utils::write.csv(), which writes a missing group ID as NA.
+  expect_equal(rENM.data:::.fe_key(c("S1", "S2", "S3", "S4"), c(NA, "NA", "", "G9")), c("S1", "S2", "S3", "G9"))
+  d <- make_project(); s <- survey_of(d)
+  run <- file.path(d, "runs", "TEST", "_occs"); dir.create(file.path(run, "tmp"), recursive = TRUE)
+  writeLines(c("Upper-left:  (-101.000000, 36.000000)", "Lower-right: (-99.000000, 34.000000)"), file.path(run, "extent.txt"))
+  pool <- make_pool(); k <- s$key; m <- match(k, pool$key)
+  full <- data.frame(`SAMPLING EVENT IDENTIFIER` = k, `GROUP IDENTIFIER` = NA_character_,
+                     LATITUDE = pool$latitude[m], LONGITUDE = pool$longitude[m], `OBSERVATION DATE` = pool$date[m],
+                     check.names = FALSE)
+  write.csv(full, file.path(run, "ebd_TEST.csv"), row.names = FALSE)
+  expect_true(any(grepl(",NA,", readLines(file.path(run, "ebd_TEST.csv")), fixed = TRUE)))
+  expect_warning(res <- select_fixed_effort_occurrences("TEST", project_dir = d), "Fewer than 150")
+  expect_equal(res$presences, c(1L, 1L, 1L, 1L, 1L))
+})
+
 test_that("selection leaves the caller's random stream unchanged", {
   d <- make_project()
   set.seed(5); a <- runif(1); set.seed(5)
