@@ -314,10 +314,20 @@ select_fixed_effort_occurrences <- function(alpha_code, project_dir = NULL, seed
   old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
   on.exit(if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()), add = TRUE)
   set.seed(seed)
+  # `date` is carried through the draw so that the observation date of each
+  # selected record survives. It is written to a sidecar, never to of-<p>.csv:
+  # create_ensemble_model() reads that file and calls sdmData(species ~ .),
+  # which would take any extra column as a predictor and fit the models on the
+  # date. Reviewer comment 5 on PONE-D-26-41021 asked for the seasonal
+  # composition of the retained records, and no run made before this change can
+  # answer it: of-<p>.csv holds coordinates only, and one coordinate can carry
+  # hundreds of dates in a bin, so the date cannot be recovered afterwards.
   pres <- if (nrow(rec)) {
-    rec[, .SD[sample.int(.N, 1L)], by = .(period, square), .SDcols = c("longitude", "latitude")]
+    rec[, .SD[sample.int(.N, 1L)], by = .(period, square),
+        .SDcols = c("longitude", "latitude", "date")]
   } else {
-    data.table::data.table(period = integer(0), square = character(0), longitude = numeric(0), latitude = numeric(0))
+    data.table::data.table(period = integer(0), square = character(0), longitude = numeric(0),
+                           latitude = numeric(0), date = character(0))
   }
 
   .mkdir(tmp_dir)
@@ -330,6 +340,16 @@ select_fixed_effort_occurrences <- function(alpha_code, project_dir = NULL, seed
     utils::write.csv(data.frame(species = alpha_code, longitude = d$longitude, latitude = d$latitude,
                                 stringsAsFactors = FALSE),
                      file.path(tmp_dir, sprintf("of-%d.csv", p)), row.names = FALSE, quote = TRUE)
+    # Sidecar. Named so that it does not match the "^of-\\d+[.]csv$" pattern
+    # clip_occurrences() and limit_record_count() act on, and so is neither
+    # clipped nor subsampled. tidy_occurrences() copies every CSV out of tmp/,
+    # so it lands in _occs/ beside of-<p>.csv. It lists every record selected
+    # here, before the record cap, so a retained record's date is recovered by
+    # joining of-<p>.csv back to it on coordinates.
+    utils::write.csv(data.frame(longitude = d$longitude, latitude = d$latitude,
+                                date = d$date, stringsAsFactors = FALSE),
+                     file.path(tmp_dir, sprintf("of-%d-dates.csv", p)),
+                     row.names = FALSE, quote = TRUE)
     counts <- c(counts, nrow(d))
   }
   names(counts) <- periods
