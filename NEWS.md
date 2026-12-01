@@ -1,10 +1,3 @@
----
-
-editor_options: 
-  markdown: 
-    wrap: 72
----
-
 # rENM.data 0.2.0.9000
 
 - Ships a land/water footprint for the MERRA-2 grid as
